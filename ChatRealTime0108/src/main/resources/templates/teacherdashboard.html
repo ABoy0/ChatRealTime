@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáo viên Dashboard - Chat Room</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-blue-100 min-h-screen">
+
+  <div class="max-w-4xl mx-auto py-10 px-6">
+
+    <!-- 👤 Tiêu đề & nút đăng xuất -->
+    <div class="flex justify-between items-center mb-6">
+      <h1 id="dashboardTitle" class="text-4xl font-bold text-gray-800">
+        Quản lý Phòng Chat
+      </h1>
+      <button id="logoutBtn" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+        Đăng xuất
+      </button>
+    </div>
+
+    <!-- Tạo phòng -->
+    <div class="bg-white p-6 rounded-lg shadow mb-8">
+      <h2 class="text-2xl font-semibold mb-4">Thêm phòng mới</h2>
+      <form id="createRoomForm" class="space-y-4">
+        <input
+          type="text"
+          id="roomName"
+          placeholder="Tên phòng"
+          required
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+        />
+        <button
+          type="submit"
+          class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+        >
+          Tạo phòng
+        </button>
+      </form>
+    </div>
+
+    <!-- Danh sách phòng -->
+    <div class="bg-white p-6 rounded-lg shadow">
+      <h2 class="text-2xl font-semibold mb-4">Danh sách phòng</h2>
+      <div id="roomList" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    const apiUrl = "http://localhost:7575";
+    const token = localStorage.getItem("token");
+    const username = localStorage.getItem("username") || "Không xác định";
+
+    // 🧑‍🏫 Hiển thị tên giáo viên
+    const title = document.getElementById("dashboardTitle");
+    title.innerText = `Quản lý Phòng Chat - Giáo viên: ${username}`;
+
+    // 🚪 Đăng xuất
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      if (confirm("Bạn có chắc muốn đăng xuất?")) {
+        localStorage.clear();
+        window.location.href = "/teacherlogin";
+      }
+    });
+
+    // ✅ Kiểm tra đăng nhập
+    if (!token || token.length < 20) {
+      alert("Bạn chưa đăng nhập hợp lệ. Vui lòng đăng nhập lại.");
+      window.location.href = "/teacherlogin";
+    } else {
+      loadRooms();
+    }
+
+    // 📤 Tạo phòng
+    document.getElementById("createRoomForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const roomName = document.getElementById("roomName").value.trim();
+      if (!roomName) return alert("Vui lòng nhập tên phòng.");
+
+      try {
+        const res = await fetch(`${apiUrl}/api/rooms/create`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ name: roomName })
+        });
+
+        if (res.ok) {
+          alert("Phòng đã được tạo!");
+          document.getElementById("roomName").value = "";
+          loadRooms();
+        } else {
+          const msg = await res.text();
+          alert("Không thể tạo phòng: " + msg);
+        }
+      } catch (err) {
+        console.error("Lỗi khi tạo phòng:", err);
+      }
+    });
+
+    // 📋 Hiển thị danh sách phòng
+    async function loadRooms() {
+      try {
+        const res = await fetch(`${apiUrl}/api/rooms`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (!res.ok) {
+          console.error("Không thể tải phòng. Server trả về mã lỗi:", res.status);
+          return;
+        }
+
+        const rooms = await res.json();
+        const list = document.getElementById("roomList");
+        list.innerHTML = "";
+
+        rooms.forEach(room => {
+          const div = document.createElement("div");
+          div.className = "bg-gray-100 p-4 rounded flex justify-between items-center";
+
+          div.innerHTML = `
+            <span>${room.name}</span>
+            <div class="space-x-2">
+              <button class="px-3 py-1 bg-yellow-400 text-white rounded hover:bg-yellow-500" onclick="editRoom('${room.id}', '${room.name}')">Sửa</button>
+              <button class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600" onclick="deleteRoom('${room.id}')">Xóa</button>
+            </div>
+          `;
+
+          list.appendChild(div);
+        });
+      } catch (error) {
+        console.error("Không thể tải phòng:", error);
+      }
+    }
+
+    // ✏️ Sửa tên phòng
+    async function editRoom(id, oldName) {
+      const newName = prompt("Nhập tên mới cho phòng:", oldName);
+      if (!newName || newName.trim() === "") return;
+
+      try {
+        const res = await fetch(`${apiUrl}/api/rooms/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ name: newName })
+        });
+
+        if (res.ok) {
+          alert("Đã cập nhật tên phòng.");
+          loadRooms();
+        } else {
+          const msg = await res.text();
+          alert("Không thể cập nhật phòng: " + msg);
+        }
+      } catch (err) {
+        console.error("Lỗi khi sửa phòng:", err);
+      }
+    }
+
+    // ❌ Xóa phòng
+    async function deleteRoom(id) {
+      if (!confirm("Bạn có chắc muốn xóa phòng này?")) return;
+
+      try {
+        const res = await fetch(`${apiUrl}/api/rooms/${id}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          }
+        });
+
+        if (res.ok) {
+          alert("Đã xóa phòng.");
+          loadRooms();
+        } else {
+          const msg = await res.text();
+          alert("Không thể xóa phòng: " + msg);
+        }
+      } catch (err) {
+        console.error("Lỗi khi xóa phòng:", err);
+      }
+    }
+  </script>
+</body>
+</html>

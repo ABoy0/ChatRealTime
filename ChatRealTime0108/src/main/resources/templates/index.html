@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/css/index.css" />
+  <title>ChatRealTime - HUTECH University</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="animated-bg"></div>
+  
+  <!-- 🌨️ SNOWFALL CONTAINER -->
+  <div class="snowfall" id="snowfall"></div>
+  
+  <div class="floating-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+
+  <div class="glass-card max-w-5xl p-12 text-center mx-4 winter-glow">
+    <!-- Logo và Header -->
+    <div class="logo-container mb-8">
+      <img src="/images/logo-hutech-1.png" alt="HUTECH Logo" class="w-300 h-200 mx-auto mb-4 drop-shadow-lg" />
+      <div class="team-badge inline-block mb-4">
+        <i class="fas fa-users mr-2"></i>Nhóm 1
+      </div>
+      
+      <h1 class="text-5xl md:text-6xl font-bold text-gradient mb-4">
+        ChatRealTime
+      </h1>
+      
+      <p class="text-xl text-gray-600 font-medium">
+        Đại học Công nghệ TP.HCM - HUTECH University
+      </p>
+    </div>
+
+    <!-- Description -->
+    <div class="mb-10">
+      <p class="text-gray-700 text-lg md:text-xl mb-8 leading-relaxed">
+        Chào mừng bạn đến với <strong class="text-gradient">ChatRealTime</strong> – nền tảng giao tiếp thông minh 
+        dành riêng cho các bạn sinh viên HUTECH!
+        <br class="hidden md:block" />
+        Nơi bạn có thể <span class="text-blue-600 font-semibold">tạo phòng học nhóm</span>, 
+        <span class="text-green-600 font-semibold">thảo luận bài tập</span>, và 
+        <span class="text-purple-600 font-semibold">truyền cảm hứng học tập</span>.
+      </p>
+    </div>
+
+    <!-- Features Grid -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+      <div class="feature-card p-6">
+        <div class="text-3xl mb-3">🏠</div>
+        <h3 class="font-semibold text-gray-800 mb-2">Phòng Riêng Tư</h3>
+        <p class="text-sm text-gray-600">Tạo phòng học theo từng môn học</p>
+      </div>
+      
+      <div class="feature-card p-6">
+        <div class="text-3xl mb-3">⚡</div>
+        <h3 class="font-semibold text-gray-800 mb-2">Real-time Chat</h3>
+        <p class="text-sm text-gray-600">Trò chuyện thời gian thực</p>
+      </div>
+      
+      <div class="feature-card p-6">
+        <div class="text-3xl mb-3">🎨</div>
+        <h3 class="font-semibold text-gray-800 mb-2">Giao Diện Hiện Đại</h3>
+        <p class="text-sm text-gray-600">Thiết kế đẹp và dễ sử dụng</p>
+      </div>
+      
+      <div class="feature-card p-6">
+        <div class="text-3xl mb-3">🔒</div>
+        <h3 class="font-semibold text-gray-800 mb-2">Bảo Mật Cao</h3>
+        <p class="text-sm text-gray-600">Sử dụng JWT Token</p>
+      </div>
+    </div>
+
+    <!-- CTA Button -->
+    <div class="mb-8">
+      <a href="/login" class="inline-block">
+        <button class="btn-animate text-white font-semibold px-10 py-4 rounded-full text-lg transition transform duration-300 relative">
+          <i class="fas fa-rocket mr-2"></i>
+          Bắt Đầu Chat Ngay
+        </button>
+      </a>
+    </div>
+
+    <!-- Footer Info -->
+    <div class="text-center">
+      <p class="text-gray-500 text-sm">
+        Được phát triển bởi <strong>Nhóm 1</strong> |
+        <i class="fas fa-graduation-cap mx-1"></i>
+        HUTECH University 2025
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // 🌨️ SNOWFALL EFFECT GENERATOR - Enhanced Version
+function createSnowflakes() {
+  const snowfallContainer = document.getElementById('snowfall');
+  const snowflakeSymbols = ['❄', '❅', '❆', '✻', '✼', '❈', '❋'];
+  const numberOfSnowflakes = 80; // Tăng số lượng bông tuyết
+
+  for (let i = 0; i < numberOfSnowflakes; i++) {
+    const snowflake = document.createElement('div');
+    snowflake.className = 'snowflake';
+    snowflake.innerHTML = snowflakeSymbols[Math.floor(Math.random() * snowflakeSymbols.length)];
+    
+    // Random position và timing
+    snowflake.style.left = Math.random() * 100 + '%';
+    snowflake.style.animationDelay = Math.random() * 15 + 's'; // Tăng delay
+    snowflake.style.animationDuration = (Math.random() * 10 + 8) + 's';
+    
+    // Random opacity và size
+    snowflake.style.opacity = Math.random() * 0.8 + 0.3;
+    snowflake.style.fontSize = (Math.random() * 8 + 16) + 'px';
+    
+    snowfallContainer.appendChild(snowflake);
+  }
+}
+
+// 🔄 CONTINUOUS SNOWFALL - Tuyết rơi liên tục
+function createContinuousSnow() {
+  setInterval(() => {
+    const snowfallContainer = document.getElementById('snowfall');
+    const snowflakeSymbols = ['❄', '❅', '❆', '✻', '✼', '❈', '❋'];
+    
+    // Tạo bông tuyết mới
+    const snowflake = document.createElement('div');
+    snowflake.className = 'snowflake';
+    snowflake.innerHTML = snowflakeSymbols[Math.floor(Math.random() * snowflakeSymbols.length)];
+    
+    // Random position
+    snowflake.style.left = Math.random() * 100 + '%';
+    snowflake.style.animationDuration = (Math.random() * 8 + 6) + 's';
+    snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+    snowflake.style.fontSize = (Math.random() * 6 + 14) + 'px';
+    
+    snowfallContainer.appendChild(snowflake);
+    
+    // Xóa bông tuyết sau khi animation xong để tránh memory leak
+    setTimeout(() => {
+      if (snowflake.parentNode) {
+        snowflake.remove();
+      }
+    }, 15000);
+    
+  }, 300); // Tạo bông tuyết mới mỗi 300ms
+}
+
+// Enhanced page load effect
+document.addEventListener('DOMContentLoaded', function() {
+  // 🌨️ Tạo tuyết rơi ngay khi load trang
+  createSnowflakes();
+  
+  // 🔄 Bắt đầu tuyết rơi liên tục
+  createContinuousSnow();
+  
+  // Smooth page appearance
+  document.body.style.opacity = '0';
+  setTimeout(() => {
+    document.body.style.transition = 'opacity 0.5s ease-in';
+    document.body.style.opacity = '1';
+  }, 100);
+
+  // Winter sparkle effect cho glass card
+  const glassCard = document.querySelector('.glass-card');
+  setInterval(() => {
+    glassCard.style.boxShadow = '0 25px 50px rgba(0, 0, 0, 0.25), 0 0 30px rgba(255, 255, 255, 0.1)';
+    setTimeout(() => {
+      glassCard.style.boxShadow = '0 25px 50px rgba(0, 0, 0, 0.25)';
+    }, 2000);
+  }, 4000);
+});
+
+// 🎯 BONUS: Interactive snow khi hover vào button
+document.addEventListener('DOMContentLoaded', function() {
+  const button = document.querySelector('.btn-animate');
+  if (button) {
+    button.addEventListener('mouseenter', function(e) {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          const sparkle = document.createElement('div');
+          sparkle.className = 'snowflake';
+          sparkle.innerHTML = '✨';
+          sparkle.style.left = (e.target.offsetLeft + Math.random() * e.target.offsetWidth) + 'px';
+          sparkle.style.top = (e.target.offsetTop + Math.random() * e.target.offsetHeight) + 'px';
+          sparkle.style.position = 'absolute';
+          sparkle.style.fontSize = '10px';
+          sparkle.style.animationDuration = '2s';
+          sparkle.style.pointerEvents = 'none';
+          sparkle.style.zIndex = '1000';
+          
+          document.body.appendChild(sparkle);
+          
+          setTimeout(() => {
+            sparkle.remove();
+          }, 2000);
+        }, i * 200);
+      }
+    });
+  }
+});
+  </script>
+</body>
+</html>

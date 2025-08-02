@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/css/login.css" />
+  <link rel="stylesheet" href="/css/snow.css" />
+  <title>Đăng nhập - Chat Room</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  
+</head>
+<body class="relative">
+  <!-- Animated background bubbles -->
+  <div class="bubble w-20 h-20 top-10 left-10"></div>
+  <div class="bubble w-32 h-32 bottom-20 right-20"></div>
+  <div class="bubble w-16 h-16 top-40 right-40"></div>
+
+  <div class="form-container p-8 max-w-md w-full mx-4">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Đăng nhập Chat Room</h2>
+    <form id="loginForm" class="space-y-4">
+      <div>
+        <input
+          type="text"
+          id="username"
+          placeholder="Tên đăng nhập"
+          required
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+      <div>
+        <input
+          type="password"
+          id="password"
+          placeholder="Mật khẩu"
+          required
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+      <div>
+        <label for="roomSelect" class="block text-sm font-medium text-gray-700">Chọn phòng:</label>
+        <select
+          id="roomSelect"
+          required
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="" disabled selected>-- Vui lòng chọn phòng --</option>
+        </select>
+      </div>
+      <button
+        type="submit"
+        class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600"
+      >
+        Đăng nhập
+      </button>
+      <p class="text-center text-sm text-gray-600">
+        Bạn chưa có tài khoản? <a href="/register" class="text-blue-500 hover:underline">Đăng ký</a>
+      </p>
+    </form>
+  </div>
+
+  <script>
+    const apiUrl = "http://localhost:7575";
+
+    fetch(`${apiUrl}/api/rooms`)
+      .then(res => res.json())
+      .then(rooms => {
+        const select = document.getElementById("roomSelect");
+        if (!rooms || rooms.length === 0) {
+          alert("Không có phòng nào trong hệ thống.");
+          return;
+        }
+        rooms.forEach(room => {
+          const option = document.createElement("option");
+          option.value = room.id;
+          option.textContent = room.name;
+          select.appendChild(option);
+        });
+      })
+      .catch(err => {
+        console.error("Không thể tải danh sách phòng:", err);
+        alert("Lỗi khi tải danh sách phòng.");
+      });
+
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const roomId = document.getElementById("roomSelect").value;
+
+      if (!username || !password || !roomId) {
+        alert("Vui lòng nhập đầy đủ thông tin và chọn phòng.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${apiUrl}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        if (!res.ok) {
+          alert("Đăng nhập thất bại. Kiểm tra lại tài khoản.");
+          return;
+        }
+
+        const data = await res.json();
+        let token = "";
+
+        try {
+          token = typeof data === "string" ? data : data.token;
+        } catch {
+          alert("Token không hợp lệ từ máy chủ.");
+          return;
+        }
+
+        if (!token || token.length < 20) {
+          alert("Token JWT không hợp lệ.");
+          return;
+        }
+
+        localStorage.setItem("token", token);
+        localStorage.setItem("username", username);
+        localStorage.setItem("roomId", roomId);
+
+        window.location.href = "/chat";
+      } catch (error) {
+        console.error("Lỗi đăng nhập:", error);
+        alert("Không thể kết nối đến máy chủ.");
+      }
+    });
+  </script>
+  <div class="snowfall">
+    <div class="snowflake">❄</div>
+    <div class="snowflake">✻</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">✻</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">✻</div>
+  </div>
+</body>
+</html>

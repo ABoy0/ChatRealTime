@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng ký Quản trị viên - Chat Room</title>
+  <link rel="stylesheet" href="/css/adminregister.css" />
+  <link rel="stylesheet" href="/css/adminform.css" />
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gradient-to-br from-red-100 to-white min-h-screen flex items-center justify-center relative overflow-hidden">
+
+  <!-- Background bubbles -->
+  <div class="bubble w-24 h-24 top-10 left-10"></div>
+  <div class="bubble w-32 h-32 bottom-20 right-20"></div>
+  <div class="bubble w-16 h-16 top-40 right-40"></div>
+
+  <div class="form-container bg-white shadow-xl rounded-xl p-8 w-full max-w-md z-10">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Đăng ký Quản trị viên</h2>
+
+    <form id="adminRegisterForm" class="space-y-4">
+      <div>
+        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Tên đăng nhập</label>
+        <input type="text" id="username" required placeholder="Tên đăng nhập" class="input-field" />
+      </div>
+
+      <div>
+        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu</label>
+        <input type="password" id="password" required placeholder="Mật khẩu" class="input-field" />
+      </div>
+
+      <div>
+        <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Họ và tên</label>
+        <input type="text" id="fullName" required placeholder="Họ và tên" class="input-field" />
+      </div>
+
+      <div>
+        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+        <input type="email" id="email" required placeholder="Email" class="input-field" />
+      </div>
+
+      <div>
+        <label for="birthDate" class="block text-sm font-medium text-gray-700 mb-1">Ngày sinh</label>
+        <input type="date" id="birthDate" class="input-field" />
+      </div>
+
+      <div>
+        <label for="bio" class="block text-sm font-medium text-gray-700 mb-1">Giới thiệu bản thân</label>
+        <textarea id="bio" rows="3" placeholder="Giới thiệu bản thân..." class="input-field"></textarea>
+      </div>
+
+      <button type="submit" class="w-full bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition duration-200">
+        Đăng ký Admin
+      </button>
+
+      <p class="text-center text-sm text-gray-600 mt-2">
+        Đã có tài khoản? <a href="/adminlogin" class="text-red-500 hover:underline">Đăng nhập với Admin</a>
+      </p>
+    </form>
+  </div>
+
+  <script>
+    const apiUrl = "http://localhost:7575";
+
+    document.getElementById("adminRegisterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const birthDate = document.getElementById("birthDate").value;
+      const bio = document.getElementById("bio").value.trim();
+
+      if (!username || !password || !fullName || !email) {
+        alert("Vui lòng nhập đầy đủ thông tin bắt buộc.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${apiUrl}/api/auth/register/admin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username,
+            password,
+            fullName,
+            email,
+            birthDate,
+            bio,
+            role: "ADMIN"
+          })
+        });
+
+        if (res.ok) {
+          alert("Đăng ký tài khoản Admin thành công! Mời đăng nhập.");
+          window.location.href = "/adminlogin";
+        } else {
+          const errorText = await res.text();
+          alert("Đăng ký thất bại: " + errorText);
+        }
+      } catch (error) {
+        console.error("Lỗi đăng ký:", error);
+        alert("Không thể kết nối đến máy chủ.");
+      }
+    });
+  </script>
+  </script>
+  <div class="snowfall"></div>
+  <script>
+    const snowfall = document.querySelector(".snowfall");
+    const snowflakeCount = 30;
+  
+    for (let i = 0; i < snowflakeCount; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      flake.innerText = ["❄", "✻", "❅", "❆"][i % 4];
+      flake.style.left = Math.random() * window.innerWidth + "px";
+      flake.style.animationDelay = Math.random() * 5 + "s";
+      snowfall.appendChild(flake);
+    }
+  </script>
+</body>
+</html>

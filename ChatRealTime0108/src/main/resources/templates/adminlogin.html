@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập Quản trị viên - Chat Room</title>
+  <link rel="stylesheet" href="/css/adminlogin.css" />
+  <link rel="stylesheet" href="/css/adminform.css" />
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gradient-to-br from-red-100 to-white min-h-screen flex items-center justify-center relative overflow-hidden">
+  <!-- Background bubbles -->
+  <div class="bubble w-24 h-24 top-10 left-10"></div>
+  <div class="bubble w-32 h-32 bottom-20 right-20"></div>
+  <div class="bubble w-16 h-16 top-40 right-40"></div>
+
+  <div class="form-container bg-white shadow-xl rounded-xl p-8 w-full max-w-md z-10">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Đăng nhập Quản trị viên</h2>
+    <form id="adminLoginForm" class="space-y-4">
+      <div>
+        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Tên đăng nhập</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="Nhập tên đăng nhập"
+          required
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+        />
+      </div>
+      <div>
+        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Nhập mật khẩu"
+          required
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+        />
+      </div>
+      <button
+        type="submit"
+        class="w-full bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition duration-200"
+      >
+        Đăng nhập Admin
+      </button>
+      <p class="text-center text-sm text-gray-600 mt-2">
+        Bạn không phải là admin? <a href="/login" class="text-red-500 hover:underline">Quay lại đăng nhập người dùng</a>
+      </p>
+    </form>
+  </div>
+
+  <script>
+    const apiUrl = "http://localhost:7575";
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (!username || !password) {
+        alert("Vui lòng nhập đầy đủ thông tin.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${apiUrl}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        if (!res.ok) {
+          alert("Đăng nhập thất bại. Kiểm tra lại tài khoản.");
+          return;
+        }
+
+        const data = await res.json();
+        const token = data.token || "";
+        const role = data.role || "";
+
+        if (!token || token.length < 20) {
+          alert("Token JWT không hợp lệ.");
+          return;
+        }
+
+        if (role !== "ADMIN") {
+          alert("Tài khoản của bạn không có quyền truy cập vào trang quản trị.");
+          return;
+        }
+
+        localStorage.setItem("token", token);
+        localStorage.setItem("username", username);
+        localStorage.setItem("role", role);
+
+        window.location.href = "/admindashboard";
+      } catch (error) {
+        console.error("Lỗi đăng nhập:", error);
+        alert("Không thể kết nối đến máy chủ.");
+      }
+    });
+  </script>
+  <div class="snowfall"></div>
+  <script>
+    const snowfall = document.querySelector(".snowfall");
+    const snowflakeCount = 30;
+  
+    for (let i = 0; i < snowflakeCount; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      flake.innerText = ["❄", "✻", "❅", "❆"][i % 4];
+      flake.style.left = Math.random() * window.innerWidth + "px";
+      flake.style.animationDelay = Math.random() * 5 + "s";
+      snowfall.appendChild(flake);
+    }
+  </script>
+</body>
+</html>

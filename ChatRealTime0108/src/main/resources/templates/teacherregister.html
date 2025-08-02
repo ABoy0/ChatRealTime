@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/css/teacherregister.css" />
+  <link rel="stylesheet" href="/css/snow.css" />
+  <title>Đăng ký Giáo viên - Chat Room</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="relative">
+  <!-- Animated background bubbles -->
+  <div class="bubble w-20 h-20 top-10 left-10"></div>
+  <div class="bubble w-32 h-32 bottom-20 right-20"></div>
+  <div class="bubble w-16 h-16 top-40 right-40"></div>
+
+  <div class="form-container p-8 max-w-md w-full mx-4">
+    <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Đăng ký Giáo viên</h2>
+
+    <form id="teacherRegisterForm" class="space-y-4">
+      <input type="text" id="username" placeholder="Tên đăng nhập" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+      <input type="password" id="password" placeholder="Mật khẩu" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+      <input type="text" id="fullName" placeholder="Họ và tên" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+      <input type="email" id="email" placeholder="Email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+      <input type="date" id="birthDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+      <textarea id="bio" rows="3" placeholder="Giới thiệu bản thân..." class="w-full px-4 py-2 border border-gray-300 rounded-lg"></textarea>
+
+      <button type="submit" class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">
+        Đăng ký Giáo viên
+      </button>
+
+      <p class="text-center text-sm text-gray-600">
+        Đã có tài khoản? <a href="/teacherlogin" class="text-blue-500 hover:underline">Đăng nhập với giáo viên</a>
+      </p>
+    </form>
+  </div>
+
+  <script>
+    const apiUrl = "http://localhost:7575";
+
+    document.getElementById("teacherRegisterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const birthDate = document.getElementById("birthDate").value;
+      const bio = document.getElementById("bio").value.trim();
+
+      if (!username || !password || !fullName || !email) {
+        alert("Vui lòng nhập đầy đủ thông tin bắt buộc.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${apiUrl}/api/auth/register/teacher`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username,
+            password,
+            fullName,
+            email,
+            birthDate,
+            bio,
+            role: "TEACHER"
+          })
+        });
+
+        if (res.ok) {
+          alert("Đăng ký tài khoản Giáo viên thành công! Mời đăng nhập.");
+          window.location.href = "/teacherlogin";
+        } else {
+          const errorText = await res.text();
+          alert("Đăng ký thất bại: " + errorText);
+        }
+      } catch (error) {
+        console.error("Lỗi đăng ký:", error);
+        alert("Không thể kết nối đến máy chủ.");
+      }
+    });
+  </script>
+  <div class="snowfall">
+    <div class="snowflake">❄</div>
+    <div class="snowflake">✻</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">✻</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">✻</div>
+  </div>
+</body>
+</html>

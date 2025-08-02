@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Chat Room</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <div class="max-w-6xl mx-auto py-10 px-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+      <h1 id="dashboardTitle" class="text-4xl font-bold text-gray-800">
+        Quản trị hệ thống
+      </h1>
+      <button id="logoutBtn" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+        Đăng xuất
+      </button>
+    </div>
+
+    <!-- Quản lý phòng -->
+    <section class="bg-white p-6 rounded-lg shadow mb-8">
+      <h2 class="text-2xl font-semibold mb-4">Quản lý phòng</h2>
+      <form id="createRoomForm" class="space-y-4 mb-4">
+        <input type="text" id="roomName" placeholder="Tên phòng" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Tạo phòng</button>
+      </form>
+      <div id="roomList" class="space-y-4"></div>
+    </section>
+
+   <!-- Quản lý tài khoản -->
+<section class="bg-white p-6 rounded-lg shadow mb-8">
+  <h2 class="text-2xl font-semibold mb-4">Quản lý tài khoản</h2>
+  <div id="userList" class="space-y-4"></div>
+</section>
+    <!-- Quản lý tệp đính kèm -->
+    <section class="bg-white p-6 rounded-lg shadow">
+      <h2 class="text-2xl font-semibold mb-4">Quản lý tệp đính kèm</h2>
+      <div id="attachmentList" class="space-y-4"></div>
+    </section>
+  </div>
+
+  <script>
+    const apiUrl = "http://localhost:7575";
+    const token = localStorage.getItem("token");
+    const username = localStorage.getItem("username") || "Không xác định";
+
+    document.getElementById("dashboardTitle").innerText = `Admin: ${username}`;
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      if (confirm("Bạn có chắc muốn đăng xuất?")) {
+        localStorage.clear();
+        window.location.href = "/adminlogin";
+      }
+    });
+
+    if (!token || token.length < 20) {
+      alert("Bạn chưa đăng nhập hợp lệ. Vui lòng đăng nhập lại.");
+      window.location.href = "/adminlogin";
+    } else {
+      loadRooms();
+      loadUsers();
+      loadAttachments();
+    }
+
+    document.getElementById("createRoomForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const roomName = document.getElementById("roomName").value.trim();
+      if (!roomName) return alert("Vui lòng nhập tên phòng.");
+
+      try {
+        const res = await fetch(`${apiUrl}/api/rooms/create`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ name: roomName })
+        });
+
+        if (res.ok) {
+          alert("Phòng đã được tạo!");
+          document.getElementById("roomName").value = "";
+          loadRooms();
+        } else {
+          const msg = await res.text();
+          alert("Không thể tạo phòng: " + msg);
+        }
+      } catch (err) {
+        console.error("Lỗi khi tạo phòng:", err);
+      }
+    });
+
+    async function loadRooms() {
+      try {
+        const res = await fetch(`${apiUrl}/api/rooms`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        const rooms = await res.json();
+        const list = document.getElementById("roomList");
+        list.innerHTML = "";
+
+        if (Array.isArray(rooms)) {
+          rooms.forEach(room => {
+            const div = document.createElement("div");
+            div.className = "bg-gray-100 p-4 rounded flex justify-between items-center";
+
+            div.innerHTML = `
+              <span>${room.name}</span>
+              <div class="space-x-2">
+                <button class="px-3 py-1 bg-yellow-400 text-white rounded hover:bg-yellow-500" onclick="editRoom('${room.id}', '${room.name}')">Sửa</button>
+                <button class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600" onclick="deleteRoom('${room.id}')">Xóa</button>
+              </div>
+            `;
+            list.appendChild(div);
+          });
+        }
+      } catch (error) {
+        console.error("Không thể tải phòng:", error);
+      }
+    }
+
+    async function editRoom(id, oldName) {
+      const newName = prompt("Nhập tên mới cho phòng:", oldName);
+      if (!newName || newName.trim() === "") return;
+
+      try {
+        const res = await fetch(`${apiUrl}/api/rooms/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ name: newName })
+        });
+
+        if (res.ok) {
+          alert("Đã cập nhật tên phòng.");
+          loadRooms();
+        } else {
+          const msg = await res.text();
+          alert("Không thể cập nhật phòng: " + msg);
+        }
+      } catch (err) {
+        console.error("Lỗi khi sửa phòng:", err);
+      }
+    }
+
+    async function deleteRoom(id) {
+      if (!confirm("Bạn có chắc muốn xóa phòng này?")) return;
+
+      try {
+        const res = await fetch(`${apiUrl}/api/rooms/${id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (res.ok) {
+          alert("Đã xóa phòng.");
+          loadRooms();
+        } else {
+          const msg = await res.text();
+          alert("Không thể xóa phòng: " + msg);
+        }
+      } catch (err) {
+        console.error("Lỗi khi xóa phòng:", err);
+      }
+    }
+
+    async function loadUsers() {
+  try {
+    const res = await fetch(`${apiUrl}/api/admin/users`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const users = await res.json();
+    const list = document.getElementById("userList");
+    list.innerHTML = "";
+
+    if (Array.isArray(users)) {
+      users.forEach(user => {
+        const div = document.createElement("div");
+        div.className = "bg-gray-100 p-4 rounded";
+
+        div.innerHTML = `
+          <p><strong>ID:</strong> ${user.userId}</p>
+          <p><strong>Username:</strong> ${user.username}</p>
+          <p><strong>Role:</strong> ${user.role}</p>
+          <p><strong>Họ tên:</strong> ${user.fullName || "Chưa có"}</p>
+          <p><strong>Email:</strong> ${user.email || "Chưa có"}</p>
+          <p><strong>Ngày sinh:</strong> ${user.birthDate || "Không rõ"}</p>
+          <p><strong>Giới thiệu:</strong> ${user.bio || "Không có"}</p>
+        `;
+        list.appendChild(div);
+      });
+    } else {
+      console.error("Dữ liệu người dùng không phải mảng:", users);
+    }
+  } catch (error) {
+    console.error("Không thể tải danh sách người dùng:", error);
+  }
+}
+
+
+    async function loadAttachments() {
+      try {
+        const res = await fetch(`${apiUrl}/api/admin/attachments`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        const files = await res.json();
+        const list = document.getElementById("attachmentList");
+        list.innerHTML = "";
+
+        if (Array.isArray(files)) {
+          files.forEach(file => {
+            const sizeKB = file.fileSize ? Math.round(file.fileSize / 1024) : "N/A";
+            const div = document.createElement("div");
+            div.className = "bg-gray-100 p-4 rounded flex justify-between items-center";
+
+            div.innerHTML = `
+              <div>
+                <p><strong>${file.fileName || "Không rõ tên"}</strong> (${file.fileType || "?"}, ${sizeKB} KB)</p>
+                <a href="${file.fileUrl}" target="_blank" class="text-blue-500 underline">Xem tệp</a>
+              </div>
+              <button class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600" onclick="deleteAttachment('${file.id}')">Xóa</button>
+            `;
+
+            list.appendChild(div);
+          });
+        } else {
+          console.error("Dữ liệu tệp không phải mảng:", files);
+        }
+      } catch (error) {
+        console.error("Không thể tải danh sách tệp:", error);
+      }
+    }
+
+    async function deleteAttachment(id) {
+      if (!confirm("Bạn có chắc muốn xóa tệp này?")) return;
+
+      try {
+        const res = await fetch(`${apiUrl}/api/admin/attachments/${id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (res.ok) {
+          alert("Đã xóa tệp.");
+          loadAttachments();
+        } else {
+          const msg = await res.text();
+          alert("Không thể xóa tệp: " + msg);
+        }
+      } catch (err) {
+        console.error("Lỗi khi xóa tệp:", err);
+      }
+    }
+  </script>
+</body>
+</html>
